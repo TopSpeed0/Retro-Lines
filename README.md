@@ -1,14 +1,24 @@
 # Retro Lines
 
-**A line-clearing puzzle game in the terminal.** Same retro palette as the rest of the set — colour blocks,
-a ghost piece, a 7-bag randomiser, hold, lock delay, and a high score that survives you closing the window.
+**A line-clearing puzzle game.** Opens in its own window, same retro palette as the rest of the set —
+bevelled colour blocks, a ghost piece, a 7-bag randomiser, hold, lock delay, and a high score that
+survives you closing it.
 
 ```bash
 uvx --from https://github.com/TopSpeed0/Retro-Lines/archive/refs/heads/main.zip retro-lines
 ```
 
-Zero setup: `uv` brings its own Python, `curses` is standard library, and on Windows `uv` quietly adds the
-one shim that platform needs. Nothing to install, nothing left behind.
+Zero setup: `uv` brings its own Python, `tkinter` and `curses` are standard library, and on Windows `uv`
+quietly adds the one shim the console mode needs there. Nothing to install, nothing left behind.
+
+| flag | |
+|---|---|
+| *(none)* | the window |
+| `--tui` | the terminal version |
+| `--seed 42` | a fixed piece order, same game every time |
+| `--level 8` | start fast |
+
+It also plays in the terminal, if that is where you live — same game, same rules:
 
 ```
   RETRO LINES v1.0.0   close the lines
@@ -42,7 +52,8 @@ one shim that platform needs. Nothing to install, nothing left behind.
 | `r` | restart |
 | `q` | quit |
 
-`a s d w` and `h j k l` work too, if your hands live there.
+`a s d w` and `h j k l` work too, and `Escape` pauses. Every key is listed in `KEYMAP` in
+`ui_tk.py`, one line per action, if you want to remap them.
 
 ## The rules it actually implements
 
@@ -55,25 +66,20 @@ one shim that platform needs. Nothing to install, nothing left behind.
 - **Scoring** — 100 / 300 / 500 / 800 per 1–4 lines, multiplied by level. A level every 10 lines, and
   gravity tightens from 0.8s per row down to 0.05s.
 
-## Options
-
-```bash
-retro-lines --seed 42     # a fixed piece order, same game every time
-retro-lines --level 8     # start fast
-```
-
-The best score lands in `~/.retro-lines`.
+Your best score lands in `~/.retro-lines`.
 
 ## How it is built
 
 - `pieces.py` — the seven tetrominoes, their four rotation states each, and the bag.
 - `board.py` — pure game rules. No curses import at all, which is why it can be tested without a terminal.
-- `ui.py` — the screen: board, sidebar, overlays. Falls back from box-drawing characters to ASCII when the
-  terminal is not UTF-8, and from 256 colours to the basic 8.
-- `cli.py` — the loop. Input is polled at ~60Hz independently of gravity, so keys stay responsive at level 20.
+- `ui_tk.py` — the window: a canvas board with bevelled blocks, the sidebar, and the overlays.
+- `ui.py` — the console screen. Falls back from box-drawing characters to ASCII when the terminal is not
+  UTF-8, and from 256 colours to the basic 8.
+- `cli.py` — picks a front end and runs the loop. Gravity is driven by a monotonic clock while input is
+  polled at ~60Hz, so keys stay responsive at level 20 and the fall rate never depends on frame timing.
 
-Verified by a greedy bot playing 600 pieces: 238 lines, level 24, no crash — and by driving the real screen
-inside a pseudo-terminal to check what it paints.
+Verified by a greedy bot playing 600 pieces: 238 lines, level 24, no crash; by driving the console screen
+inside a pseudo-terminal; and by exercising every window action against a live Tk instance.
 
 ## Local development
 

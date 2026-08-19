@@ -100,11 +100,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", action="version", version=f"retro-lines {__version__}")
     parser.add_argument("--seed", type=int, help="fixed piece order, for a repeatable run")
     parser.add_argument("--level", type=int, default=1, help="start at this level (default: 1)")
+    parser.add_argument("--tui", action="store_true", help="play in the terminal instead of a window")
+    parser.add_argument("--gui", action="store_true", help="force the window (the default)")
     args = parser.parse_args(argv)
+
+    level = max(1, args.level)
+    if not args.tui:
+        try:
+            from . import ui_tk
+
+            return ui_tk.run(args.seed, level)
+        except Exception as exc:  # noqa: BLE001 - no display, no tkinter: fall back, do not die
+            if args.gui:
+                print(f"[x] could not open a window: {exc}", file=sys.stderr)
+                return 2
+            print(f"[i] no window available ({exc}); playing in the terminal.", file=sys.stderr)
 
     locale.setlocale(locale.LC_ALL, "")
     try:
-        return curses.wrapper(_loop, args.seed, max(1, args.level))
+        return curses.wrapper(_loop, args.seed, level)
     except KeyboardInterrupt:
         return 130
     except ImportError:
