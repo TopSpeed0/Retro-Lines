@@ -86,3 +86,21 @@ inside a pseudo-terminal; and by exercising every window action against a live T
 ```bash
 uv run retro-lines
 ```
+
+If the checkout lives on a drive that both Windows and WSL can see, do not let them share one
+`.venv`. `uv run` builds the environment for whichever side ran it, and the other side then fails on
+files it cannot touch — Windows chokes on Linux's `lib64` symlink with `Access is denied (os error 5)`.
+Either give each side its own environment:
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-linux uv run retro-lines     # in WSL
+```
+
+or skip the project environment altogether, which is what the published command does anyway:
+
+```bash
+uvx --from . retro-lines
+```
+
+To recover from a venv the other platform created, delete it from that platform: `wsl -- rm -rf
+/mnt/i/Retro-Lines/.venv`.
