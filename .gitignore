@@ -4,3 +4,6 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+# Obsidian vault metadata, if the folder is opened as a vault
+.obsidian/
