@@ -71,7 +71,7 @@ Your best score lands in `~/.retro-lines`.
 ## Desktop shortcut (Windows)
 
 ```powershell
-.	ools\make-shortcut.ps1
+.\tools\make-shortcut.ps1
 ```
 
 Drops a *Retro Lines* shortcut on the Desktop with its own icon. It launches through `uvw.exe` —
